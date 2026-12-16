@@ -1,0 +1,10 @@
+retention: search got 30 
+retention: transcripts 0
+loops: search got 30 
+loops: transcripts 0
+ui: search got 30 
+ui: transcripts 0
+monetization: search got 30 
+monetization: transcripts 0
+fun: search got 30 
+fun: transcripts 0
