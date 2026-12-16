@@ -7,6 +7,7 @@ TOPICS = {
  "fun": "what makes a game fun game design",
 }
 only = sys.argv[1:] or list(TOPICS)
+LIMIT = int(os.environ.get('LIMIT','20'))
 def run(cmd):
     return subprocess.run(cmd, capture_output=True, text=True)
 def vtt_to_text(p):
@@ -25,10 +26,11 @@ for t in only:
     log.append(f"{t}: search got {len(vids)} {r.stderr[-200:] if not vids else ''}")
     got = 0
     for v in vids:
-        if got >= 20: break
+        if got >= LIMIT or (got == 0 and vids.index(v) >= 4): break
         vid = v["id"]
         d = f"/tmp/s/{vid}"; os.makedirs(d, exist_ok=True)
-        run(["yt-dlp","--skip-download","--write-auto-subs","--write-subs","--sub-langs","en.*","--sub-format","vtt","-o",f"{d}/v","--", f"https://www.youtube.com/watch?v={vid}"])
+        rr = run(["yt-dlp","--skip-download","--write-auto-subs","--write-subs","--sub-langs","en.*","--sub-format","vtt","-o",f"{d}/v","--", f"https://www.youtube.com/watch?v={vid}"])
+        if not glob.glob(f"{d}/*.vtt") and len(log) < 40: log.append(f"ERR {vid}: {rr.stderr[-300:]!r}")
         subs = glob.glob(f"{d}/*.vtt")
         if not subs: continue
         txt = vtt_to_text(subs[0])
